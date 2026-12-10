@@ -26,6 +26,7 @@
       var user = s.data.session && s.data.session.user;
       var r = await db.from('matches').select('*').order('starts_at');
       state.matches = r.data || [];
+      state.loadError = r.error ? r.error.message : '';
       var lb = await db.rpc('leaderboard'); state.board = lb.data || [];
       var pc = await db.rpc('pick_counts'); state.counts = {};
       (pc.data || []).forEach(function (c) { state.counts[c.match_id] = c; });
@@ -89,7 +90,7 @@
       var h = '<h2>Upcoming matches</h2>';
       if (!state.entrant) h += '<p class="legend">Join above to start tipping. Tips lock at the start of each match.</p>';
       else h += '<p class="legend">Tap a team to tip. You can change it until the match starts. Times are in your time zone.</p>';
-      h += '<div class="upcoming">' + (showUp.map(card).join('') || '<p>No upcoming matches right now.</p>') + '</div>';
+      h += '<div class="upcoming">' + (showUp.map(card).join('') || '<p>' + (state.loadError ? 'Couldn\'t load matches (' + esc(state.loadError) + ').' : 'No upcoming matches right now.') + '</p>') + '</div>';
       if (upcoming.length > showUp.length) h += '<p style="margin-top:1rem"><button type="button" id="tp-more" class="btn-outline" style="background:none;cursor:pointer">Show all ' + upcoming.length + ' matches</button></p>';
       if (done.length) h += '<h2>Results</h2><div class="upcoming">' + done.slice(0, 12).map(card).join('') + '</div>';
       return h;
@@ -144,7 +145,7 @@
         } catch (err) {
           btn.disabled = false;
           var t = String(err && err.message || err);
-          msg(out, /duplicate|unique/i.test(t) ? 'That nickname is taken. Try another.' : /check constraint|nickname/i.test(t) ? 'Nicknames need 3 to 20 letters, numbers, spaces, dots, dashes or underscores.' : 'Sorry, something went wrong. Please try again.', true);
+          msg(out, /duplicate|unique/i.test(t) ? 'That nickname is taken. Try another.' : /check constraint|nickname/i.test(t) ? 'Nicknames need 3 to 20 letters, numbers, spaces, dots, dashes or underscores.' : 'Sorry, something went wrong (' + t.slice(0, 120) + '). Please try again.', true);
         }
       };
       var more = document.getElementById('tp-more');
