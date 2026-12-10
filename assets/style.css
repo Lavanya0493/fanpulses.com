@@ -133,3 +133,13 @@ button[type=submit]{background:var(--grad);color:#1a1200;border:0;border-radius:
 .grid3{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* prediction pages */
+.conf{display:flex;align-items:center;gap:.5rem;color:var(--soft)}
+.conf-dot{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.12);display:inline-block}
+.conf-dot.on{background:var(--grad)}
+.crowd-bar{display:flex;height:34px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06);margin:.6rem 0 .4rem}
+.crowd-bar span{display:flex;align-items:center;justify-content:center;font:700 .85rem Inter,system-ui,sans-serif;transition:width .6s ease;min-width:0;white-space:nowrap;overflow:hidden}
+.crowd-h{background:var(--grad);color:#1a1200}
+.crowd-a{background:var(--grad2);color:#fff}
+.crowd-legend{display:flex;justify-content:space-between;font-size:.85rem;color:var(--soft);font-weight:600}

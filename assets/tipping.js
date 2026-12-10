@@ -98,7 +98,7 @@
 
     function card(m) {
       var my = state.picks[m.id], live = started(m), sides = ['home', 'away'].concat(m.allow_draw ? ['draw'] : []);
-      var top = '<div class="when">' + when(m.starts_at) + '</div><div class="what">' + esc(m.title) + '</div><div class="where">' + esc(m.comp) + ' · ' + esc(m.venue || '') + '</div>';
+      var top = '<div class="when">' + when(m.starts_at) + '</div><div class="what">' + esc(m.title) + '</div><div class="where">' + esc(m.comp) + ' · ' + esc(m.venue || '') + (live ? '' : ' · <a href="/previews/#predictions">Our prediction</a>') + '</div>';
       if (!live) {
         return '<div class="up">' + top + '<div class="pick"><div class="pick-q">Your tip</div><div class="pick-btns">' + sides.map(function (s) {
           return '<button type="button" data-m="' + esc(m.id) + '" data-s="' + s + '"' + (my === s ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + (state.entrant ? '' : ' disabled') + '>' + esc(label(m, s)) + '</button>';
@@ -192,20 +192,28 @@
     }
     var r = await db.from('matches').select('*').order('starts_at');
     var ms = r.data || [];
+    var cc = await db.rpc('crowd_counts'), counts = {};
+    (cc.data || []).forEach(function (c) { counts[c.match_id] = c.home + c.away + c.draw; });
+    var en = await db.rpc('admin_entrants', { p_key: key });
+    var nEnt = en.data ? en.data.length : '?';
+    var next = ms.filter(function (m) { return !started(m); }).slice(0, 6);
     var need = ms.filter(function (m) { return started(m) && !m.result; });
     var recent = ms.filter(function (m) { return m.result; }).slice(-8).reverse();
     function row(m) {
       var sides = ['home', 'away'].concat(m.allow_draw ? ['draw'] : []).concat(['void']);
       return '<div class="up"><div class="when">' + when(m.starts_at) + '</div><div class="what">' + esc(m.title) + '</div>' +
+        '<div class="small-print">' + (counts[m.id] || 0) + ' tips</div>' +
         (m.result ? '<div class="small-print">Saved: <strong>' + esc(label(m, m.result)) + '</strong></div>' : '') +
         '<div class="pick"><div class="pick-q">Who won?</div><div class="pick-btns">' + sides.map(function (s) {
           return '<button type="button" data-m="' + esc(m.id) + '" data-r="' + s + '"' + (m.result === s ? ' class="on"' : '') + '>' + esc(label(m, s)) + '</button>';
         }).join('') + (m.result ? '<button type="button" data-m="' + esc(m.id) + '" data-r="clear">Undo</button>' : '') + '</div></div></div>';
     }
     admin.innerHTML =
-      '<p class="legend">Tap the winner after each match. "No result" is for abandoned or washed-out games.</p>' +
+      '<section class="pick-score"><div><strong>' + nEnt + ' tipsters joined</strong><small>Matches appear under "Needs a result" as soon as they start.</small></div></section>' +
+      '<p class="legend">Tap the winner after each match finishes. "No result" is for abandoned or washed-out games.</p>' +
       '<h2>Needs a result (' + need.length + ')</h2><div class="upcoming">' + (need.map(row).join('') || '<p>All caught up! 🎉</p>') + '</div>' +
       '<div id="adm-msg"></div>' +
+      '<h2>Coming up</h2><div class="upcoming">' + next.map(function (m) { return '<div class="up"><div class="when">' + when(m.starts_at) + '</div><div class="what">' + esc(m.title) + '</div><div class="small-print">' + (counts[m.id] || 0) + ' tips so far</div></div>'; }).join('') + '</div>' +
       (recent.length ? '<h2>Recently saved</h2><div class="upcoming">' + recent.map(row).join('') + '</div>' : '') +
       '<h2>Add or fix a match</h2><section class="card"><form id="add" style="display:grid;gap:.7rem;max-width:520px">' +
       '<label>Competition<br><select name="comp" style="width:100%"><option>BBL|16</option><option>Aus v NZ Tests</option><option>India v Aus</option></select></label>' +

@@ -211,6 +211,17 @@ language sql stable security definer set search_path = public as $$
   group by p.match_id;
 $$;
 
+create or replace function public.crowd_counts()
+returns table (match_id text, home int, away int, draw int)
+language sql stable security definer set search_path = public as $$
+  select p.match_id,
+         count(*) filter (where p.pick = 'home')::int,
+         count(*) filter (where p.pick = 'away')::int,
+         count(*) filter (where p.pick = 'draw')::int
+  from public.picks p group by p.match_id;
+$$;
+grant execute on function public.crowd_counts() to anon, authenticated;
+
 create or replace function private.check_admin(p_key text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
