@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /tipping/admin/
+Disallow: /tools/
 
 Sitemap: https://fanpulses.com/sitemap.xml
