@@ -250,6 +250,10 @@ grant execute on function public.leaderboard(), public.pick_counts() to anon, au
 revoke all on function public.admin_set_result(text,text,text), public.admin_save_match(text,text,text,text,text,text,boolean,timestamptz,text), public.admin_entrants(text) from public;
 grant execute on function public.admin_set_result(text,text,text), public.admin_save_match(text,text,text,text,text,text,boolean,timestamptz,text), public.admin_entrants(text) to anon, authenticated;
 revoke all on schema private from anon, authenticated;
+grant usage on schema public to anon, authenticated;
+grant select on public.matches to anon, authenticated;
+grant select, insert, update on public.entrants to authenticated;
+grant select, insert, update, delete on public.picks to authenticated;
 
 insert into public.matches (id, comp, title, home, away, allow_draw, starts_at, venue) values
 {vals}
